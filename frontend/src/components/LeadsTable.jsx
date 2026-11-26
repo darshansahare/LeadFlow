@@ -42,7 +42,7 @@ function LeadsTable({ leads, onEdit, onDelete, onStatusChange }) {
         </thead>
         <tbody>
           {leads.map((lead) => (
-            <tr key={lead.id}>
+            <tr key={lead._id}>
               <td className="ps-3 fw-medium text-dark">{lead.fullName}</td>
               <td className="text-secondary">{lead.companyName || "-"}</td>
               <td>
@@ -57,7 +57,7 @@ function LeadsTable({ leads, onEdit, onDelete, onStatusChange }) {
                   className={`form-select form-select-sm border-0 fw-medium ${getBadgeClass(lead.leadStatus)}`}
                   style={{ width: "130px", cursor: "pointer" }}
                   value={lead.leadStatus}
-                  onChange={(e) => onStatusChange(lead.id, e.target.value)}
+                  onChange={(e) => onStatusChange(lead._id, e.target.value)}
                 >
                   {STATUS_OPTIONS.map((status) => (
                     <option
@@ -70,7 +70,7 @@ function LeadsTable({ leads, onEdit, onDelete, onStatusChange }) {
                   ))}
                 </select>
               </td>
-              <td className="small text-muted"> {lead.createdDate}</td>
+              <td className="small text-muted"> {new Date(lead.createdDate).toLocaleDateString()}</td>
               <td className="text-end pe-3">
                 <button
                   className="btn btn-sm btn-outline-secondary me-2"
@@ -81,7 +81,7 @@ function LeadsTable({ leads, onEdit, onDelete, onStatusChange }) {
                 </button>
                 <button
                   className="btn btn-sm btn-outline-danger"
-                  onClick={() => onDelete(lead.id)}
+                  onClick={() => onDelete(lead._id)}
                 >
                   Delete
                 </button>

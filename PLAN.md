@@ -33,6 +33,15 @@ B. Backend Development
 - Maintain lead status (New, Contacted, Interested, Converted, Lost).
 - Handle API errors appropriately.
 
+1. connect backend w mongodb atlas using mongoose 
+2. create lead model w name email phone no. company source status datwe and input validation
+3. build rest api routes for /api/leads
+4. should be able to save update delete leads to mongodb and fetch   
+5. error handling 
+6. connection of backend and frontend -- axios // replace mock data w real db data 
+
+---
+
 C. Database Integration
 
 - Store lead information in a database.
