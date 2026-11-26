@@ -44,15 +44,23 @@ function LeadModal({ isOpen, onClose, onSave, editingLead }) {
   };
 
   return (
-    <div className="modal-backdrop-custom">
-      <div className="dashboard-card p-4 w-100" style={{ maxWidth: "520px" }}>
+    <div
+      className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center px-3"
+      style={{ backgroundColor: "rgba(0, 0, 0, 0.5)", zIndex: 1055 }}
+      onClick={onClose}
+    >
+      <div
+        className="dashboard-card bg-white rounded-3 shadow-lg p-4 w-100"
+        style={{ maxWidth: "520px", maxHeight: "90vh", overflowY: "auto" }}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="d-flex justify-content-between align-items-center mb-3">
           <h5 className="fw-bold mb-0">
             {editingLead ? "Edit Lead" : "Add New Lead"}
           </h5>
           <button type="button" className="btn-close" onClick={onClose} />
         </div>
-        {error && <div className="alert alert-danger py-2 small"> {error}</div>}
+        {error && <div className="alert alert-danger py-2 small">{error}</div>}
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
             <label className="form-label small fw-medium">Full Name*</label>
@@ -81,7 +89,6 @@ function LeadModal({ isOpen, onClose, onSave, editingLead }) {
             </div>
             <div className="col-md-6">
               <label className="form-label small fw-medium">
-                {" "}
                 Phone Number *
               </label>
               <input
@@ -96,7 +103,7 @@ function LeadModal({ isOpen, onClose, onSave, editingLead }) {
           </div>
 
           <div className="mb-3">
-            <label className="form-label small fw-medium"> Company Name</label>
+            <label className="form-label small fw-medium">Company Name</label>
             <input
               type="text"
               name="companyName"
@@ -107,9 +114,9 @@ function LeadModal({ isOpen, onClose, onSave, editingLead }) {
             />
           </div>
 
-          <div className=" row g-3 mb-4">
+          <div className="row g-3 mb-4">
             <div className="col-md-6">
-              <label className="form-label small fw-medium"> Lead Source</label>
+              <label className="form-label small fw-medium">Lead Source</label>
               <select
                 name="leadSource"
                 className="form-select"
@@ -147,7 +154,11 @@ function LeadModal({ isOpen, onClose, onSave, editingLead }) {
             >
               Cancel
             </button>
-            <button type="submit" className="btn btn-indigo px-4">
+            <button
+              type="submit"
+              className="btn px-4 fw-medium"
+              style={{ backgroundColor: "#07A1ED", color: "#fff", border: "none" }}
+            >
               {editingLead ? "Save Changes" : "Add Lead"}
             </button>
           </div>

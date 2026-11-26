@@ -4,8 +4,14 @@ import StatsCards from "./components/StatsCards";
 import LeadsTable from "./components/LeadsTable";
 import LeadModal from "./components/LeadModal";
 import { getLeads, createLead, deleteLead, updateLead } from "./api/leadsApi";
+import AuthPage from './components/AuthPage'
 
 function App() {
+  const [user, setUser] = useState(() => {
+    const saved = localStorage.getItem('user');
+    return saved ? JSON.parse(saved) : null;
+  });
+
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -18,6 +24,7 @@ function App() {
   const [editingLead, setEditingLead] = useState(null);
 
   useEffect(() => {
+    if (!user) return;
     const fetchAllLeads = async () => {
       try {
         setLoading(true);
@@ -25,13 +32,17 @@ function App() {
         setLeads(res.data);
         setError('');
       } catch (err) {
-        setError('Failed to load leads. Make sure the backend server is running.');
+        if (err.response?.status === 401) {
+          handleLogout();
+        } else {
+          setError('Failed to load leads. Make sure the backend server is running.');
+        }
       } finally {
         setLoading(false);
       }
     };
     fetchAllLeads();
-  }, []);
+  }, [user]);
 
   const stats = {
     total: leads.length,
@@ -105,17 +116,26 @@ function App() {
       alert('Failed to delete lead');
     }
   };
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setUser(null);
+    setLeads([]);
+  };
+  if (!user) {
+    return <AuthPage onAuthSuccess={(loggedInUser) => setUser(loggedInUser)} />;
+  }
 
   return (
     <div>
-      <Navbar onAddClick={openAddModal} />
+      <Navbar user={user} onLogout={handleLogout} />
       <main className="container pb-5">
         {error && <div className="alert alert-danger">{error} </div>}
         <StatsCards stats={stats} />
         <div className="dashboard-card overflow-hidden">
           <div className="p-3 border-bottom bg-white">
             <div className="row g-2 align-items-center">
-              <div className="col-12 col-md-6">
+              <div className="col-12 col-md-5">
                 <input
                   type="text"
                   className="form-control"
@@ -124,7 +144,7 @@ function App() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
-              <div className="col-6 col-md-3">
+              <div className="col-6 col-md-2">
                 <select
                   className="form-select"
                   value={statusFilter}
@@ -151,6 +171,10 @@ function App() {
                   <option value="Cold Call">Cold Call</option>
                   <option value="Other">Others</option>
                 </select>
+              </div>
+              <div className="col-md-2 d-grid">
+                <button className="btn btn-indigo fw-medium text-nowrap" onClick={openAddModal} style={{ backgroundColor: "#07A1ED", color: "#fff", border: "none" }}
+                >+ Add Lead</button>
               </div>
             </div>
           </div>

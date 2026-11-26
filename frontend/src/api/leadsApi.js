@@ -1,10 +1,24 @@
 import axios from 'axios';
 
 const API = axios.create({
-    baseURL: 'http://localhost:5000/api/leads'
+    baseURL: 'http://localhost:5000/api'
 });
 
-export const getLeads = () => API.get('/');
-export const createLead = (data) => API.post('/', data);
-export const updateLead = (id, data) => API.put(`/${id}`, data);
-export const deleteLead = (id) => API.delete(`/${id}`);
+// attach JWT tokens to every request if loggedin
+API.interceptors.request.use((config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+});
+
+// Auth apis
+export const loginUser = (data) => API.post('/auth/login', data);
+export const registerUser = (data) => API.post('/auth/register', data);
+
+//Leads API
+export const getLeads = () => API.get('/leads');
+export const createLead = (data) => API.post('/leads', data);
+export const updateLead = (id, data) => API.put(`/leads/${id}`, data);
+export const deleteLead = (id) => API.delete(`/leads/${id}`);
