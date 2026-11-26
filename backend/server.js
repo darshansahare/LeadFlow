@@ -1,3 +1,4 @@
+const authRoutes = require('./routes/auth');
 require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
@@ -11,6 +12,7 @@ app.use(cors());
 app.use(express.json());
 
 //Routess
+app.use('/api/auth', authRoutes)
 app.use('/api/leads', leadRoutes);
 
 //Error Handling 

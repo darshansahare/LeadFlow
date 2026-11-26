@@ -38,7 +38,7 @@ B. Backend Development
 3. build rest api routes for /api/leads
 4. should be able to save update delete leads to mongodb and fetch   
 5. error handling 
-6. connection of backend and frontend -- axios // replace mock data w real db data 
+6. connection of backend and frontend -- axios // replace mock data w real db data (covering Db integration in this part)
 
 ---
 

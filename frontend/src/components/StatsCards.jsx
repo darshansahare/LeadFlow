@@ -9,7 +9,7 @@ function StatsCards({ stats }) {
   return (
     <div className="row g-3 mb-4">
       {cards.map((card) => (
-        <div className="col-12 col-sm-6 col-lg-3" key={card.label}>
+        <div className="col-6 col-lg-3" key={card.label}>
           <div
             className="p-3 h-100 rounded-3 border"
             style={{ backgroundColor: card.bg, borderColor: card.color + "20" }}

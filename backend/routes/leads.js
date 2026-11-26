@@ -4,6 +4,8 @@ const express = require('express');
 const Lead = require('../models/Lead');
 
 const router = express.Router();
+const auth = require('../middleware/auth');
+router.use(auth);
 
 // GET /api/leads (get all leads)
 router.get('/', async (req, res, next) => {

@@ -21,7 +21,7 @@ function LeadsTable({ leads, onEdit, onDelete, onStatusChange }) {
   if (leads.length === 0) {
     return (
       <div className="text-center py-5 text-muted">
-        <p className="mb-1 fw-medium">No labels found</p>
+        <p className="mb-1 fw-medium">No leads found</p>
         <small>Try adjusting your search or filter, or add a new lead.</small>
       </div>
     );
@@ -32,11 +32,11 @@ function LeadsTable({ leads, onEdit, onDelete, onStatusChange }) {
         <thead>
           <tr>
             <th className="ps-3">Lead</th>
-            <th>Company</th>
-            <th>Contact</th>
-            <th>Source</th>
+            <th className="d-none d-md-table-cell">Company</th>
+            <th className="d-none d-md-table-cell">Contact</th>
+            <th className="d-none d-md-table-cell">Source</th>
             <th>Status</th>
-            <th>Created</th>
+            <th className="d-none d-md-table-cell">Created</th>
             <th className="text-end pe-3">Actions</th>
           </tr>
         </thead>
@@ -44,12 +44,12 @@ function LeadsTable({ leads, onEdit, onDelete, onStatusChange }) {
           {leads.map((lead) => (
             <tr key={lead._id}>
               <td className="ps-3 fw-medium text-dark">{lead.fullName}</td>
-              <td className="text-secondary">{lead.companyName || "-"}</td>
-              <td>
+              <td className="d-none d-md-table-cell text-secondary">{lead.companyName || "-"}</td>
+              <td className="d-none d-md-table-cell">
                 <div className="small text-dark">{lead.email}</div>
                 <div className="small text-muted">{lead.phone} </div>
               </td>
-              <td>
+              <td className="d-none d-md-table-cell">
                 <span className="small text-secondary">{lead.leadSource}</span>
               </td>
               <td>
@@ -69,15 +69,13 @@ function LeadsTable({ leads, onEdit, onDelete, onStatusChange }) {
                     </option>
                   ))}
                 </select>
-              </td>
-              <td className="small text-muted"> {new Date(lead.createdDate).toLocaleDateString()}</td>
-              <td className="text-end pe-3">
+              </td >
+              <td className="d-none d-md-table-cell small text-muted text-nowrap"> {new Date(lead.createdDate).toLocaleDateString()}</td>
+              <td className="text-end pe-3 text-nowrap">
                 <button
-                  className="btn btn-sm btn-outline-secondary me-2"
+                  className="btn btn-sm btn-outline-secondary me-1 me-md-2"
                   onClick={() => onEdit(lead)}
-                >
-                  {" "}
-                  Edit
+                >Edit
                 </button>
                 <button
                   className="btn btn-sm btn-outline-danger"

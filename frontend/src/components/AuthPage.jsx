@@ -1,11 +1,19 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { registerUser, loginUser } from '../api/leadsApi'
 
-function AuthPage({ onAuthSuccess }) {
-    const [isRegister, setIsRegister] = useState(false);
+function AuthPage({ initialMode = "login", onAuthSuccess }) {
+    const [isRegister, setIsRegister] = useState(initialMode === "register");
     const [formData, setFormData] = useState({ name: '', email: '', password: '' });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        setIsRegister(initialMode === "register");
+        setError('');
+    }, [initialMode]);
 
     const handleChange = (e) => {
         setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -22,6 +30,7 @@ function AuthPage({ onAuthSuccess }) {
             localStorage.setItem('user', JSON.stringify(res.data.user));
 
             onAuthSuccess(res.data.user);
+            navigate('/', { replace: true });
         } catch (err) {
             setError(err.response?.data?.message || 'Authentication failed');
         } finally {
@@ -40,6 +49,7 @@ function AuthPage({ onAuthSuccess }) {
             localStorage.setItem('token', res.data.token);
             localStorage.setItem('user', JSON.stringify(res.data.user));
             onAuthSuccess(res.data.user);
+            navigate('/', { replace: true });
         } catch (err) {
             setError(err.response?.data?.message || 'Demo Login failed');
         } finally {
@@ -48,8 +58,8 @@ function AuthPage({ onAuthSuccess }) {
     };
 
     return (
-        <div className="min-vh-100 d-flex align-items-center justify-content-center px-3">
-            <div className="dashboard-card p-4 w-100" style={{ maxWidth: '400px' }}>
+        <div className="min-vh-100 d-flex align-items-center justify-content-center px-3" style={{ backgroundColor: "#E6F4FD" }}>
+            <div className="dashboard-card p-4 w-100" style={{ maxWidth: '400px', backgroundColor: "#F8FAFC", borderColor: "#D6EAF8", borderRadius: '10px' }}>
                 <div className="mb-4">
                     <h4 className="fw-bold mb-1" style={{ color: '#07A1ed' }}>
                         LeadFlow <span className="text-muted fw-normal fs-6">CRM</span>
@@ -92,7 +102,7 @@ function AuthPage({ onAuthSuccess }) {
                     <button
                         type="button"
                         className="btn btn-link btn-sm text-decoration-none text-muted"
-                        onClick={() => { setIsRegister(!isRegister); setError(''); }}
+                        onClick={() => { setError(''); navigate(isRegister ? '/login' : '/register') }}
                     >
                         {isRegister ? (
                             <>

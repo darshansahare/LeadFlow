@@ -4,7 +4,8 @@ import StatsCards from "./components/StatsCards";
 import LeadsTable from "./components/LeadsTable";
 import LeadModal from "./components/LeadModal";
 import { getLeads, createLead, deleteLead, updateLead } from "./api/leadsApi";
-import AuthPage from './components/AuthPage'
+import AuthPage from './components/AuthPage';
+import { Routes, Route, Navigate } from 'react-router-dom';
 
 function App() {
   const [user, setUser] = useState(() => {
@@ -122,81 +123,93 @@ function App() {
     setUser(null);
     setLeads([]);
   };
-  if (!user) {
-    return <AuthPage onAuthSuccess={(loggedInUser) => setUser(loggedInUser)} />;
-  }
+
+  const handleAuthSuccess = (loggedInUser) => {
+    setUser(loggedInUser)
+  };
+
+
 
   return (
-    <div>
-      <Navbar user={user} onLogout={handleLogout} />
-      <main className="container pb-5">
-        {error && <div className="alert alert-danger">{error} </div>}
-        <StatsCards stats={stats} />
-        <div className="dashboard-card overflow-hidden">
-          <div className="p-3 border-bottom bg-white">
-            <div className="row g-2 align-items-center">
-              <div className="col-12 col-md-5">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Search by name, email, phone or company..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+    <Routes>
+      <Route path="/login" element={user ? (<Navigate to="/" replace />) : (<AuthPage initialMode="login" onAuthSuccess={handleAuthSuccess} />)} />
+      <Route path="/register" element={user ? (<Navigate to="/" replace />) : (<AuthPage initialMode="register" onAuthSuccess={handleAuthSuccess} />)} />
+      <Route path="/" element={user ? (
+        <div>
+          <Navbar user={user} onLogout={handleLogout} />
+          <main className="container pb-5">
+            {error && <div className="alert alert-danger">{error} </div>}
+            <StatsCards stats={stats} />
+            <div className="dashboard-card overflow-hidden">
+              <div className="p-3 border-bottom bg-white">
+                <div className="row g-2 align-items-center">
+                  <div className="col-12 col-md-5">
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Search by name, email, phone or company..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                  </div>
+                  <div className="col-6 col-md-2">
+                    <select
+                      className="form-select"
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                    >
+                      <option value="All">All Status</option>
+                      <option value="New">New</option>
+                      <option value="Contacted">Contacted</option>
+                      <option value="Interested">Interested</option>
+                      <option value="Converted">Converted</option>
+                      <option value="Lost">Lost</option>
+                    </select>
+                  </div>
+                  <div className="col-6 col-md-3">
+                    <select
+                      className="form-select"
+                      value={sourceFilter}
+                      onChange={(e) => setSourceFilter(e.target.value)}
+                    >
+                      <option value="All">All Sources</option>
+                      <option value="Website">Website</option>
+                      <option value="Referral">Referral</option>
+                      <option value="Social Media">Social Media</option>
+                      <option value="Cold Call">Cold Call</option>
+                      <option value="Other">Others</option>
+                    </select>
+                  </div>
+                  <div className="col-md-2 d-grid">
+                    <button className="btn btn-indigo fw-medium text-nowrap" onClick={openAddModal} style={{ backgroundColor: "#07A1ED", color: "#fff", border: "none" }}
+                    >+ Add Lead</button>
+                  </div>
+                </div>
+              </div>
+              {loading ? (
+                <div className="text-center py-5 text-muted"> Loading Leads...</div>
+              ) : (
+                <LeadsTable
+                  leads={filteredLeads}
+                  onEdit={openEditModal}
+                  onDelete={handleDeletedLead}
+                  onStatusChange={handleStatusChange}
                 />
-              </div>
-              <div className="col-6 col-md-2">
-                <select
-                  className="form-select"
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                >
-                  <option value="All">All Status</option>
-                  <option value="New">New</option>
-                  <option value="Contacted">Contacted</option>
-                  <option value="Interested">Interested</option>
-                  <option value="Converted">Converted</option>
-                  <option value="Lost">Lost</option>
-                </select>
-              </div>
-              <div className="col-6 col-md-3">
-                <select
-                  className="form-select"
-                  value={sourceFilter}
-                  onChange={(e) => setSourceFilter(e.target.value)}
-                >
-                  <option value="All">All Sources</option>
-                  <option value="Website">Website</option>
-                  <option value="Referral">Referral</option>
-                  <option value="Social Media">Social Media</option>
-                  <option value="Cold Call">Cold Call</option>
-                  <option value="Other">Others</option>
-                </select>
-              </div>
-              <div className="col-md-2 d-grid">
-                <button className="btn btn-indigo fw-medium text-nowrap" onClick={openAddModal} style={{ backgroundColor: "#07A1ED", color: "#fff", border: "none" }}
-                >+ Add Lead</button>
-              </div>
+              )}
             </div>
-          </div>
-          {loading ? (
-            <div className="text-center py-5 text-muted"> Loading Leads...</div>
-          ) : (
-            <LeadsTable
-              leads={filteredLeads}
-              onEdit={openEditModal}
-              onDelete={handleDeletedLead}
-              onStatusChange={handleStatusChange}
-            />
-          )}
-        </div>
-      </main>
-      <LeadModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSave={handleSaveLead}
-        editingLead={editingLead}
+          </main>
+          <LeadModal
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+            onSave={handleSaveLead}
+            editingLead={editingLead}
+          />
+        </div>) : (<Navigate to="/login" replace />
+      )
+      }
       />
-    </div>
+      <Route path="*" element={<Navigate to={user ? "/" : "/login"} replace />} />
+    </Routes>
   );
 }
 
