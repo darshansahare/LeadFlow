@@ -8,7 +8,16 @@ const leadRoutes = require('./routes/leads');
 
 const app = express();
 
-app.use(cors());
+const allowedOrigins = [
+    'http"/localhost:5173',
+    process.env.CLIENT_URL,
+].filter(Boolean);
+app.use(
+    cors({
+        origin: allowedOrigins,
+        credentials: true,
+    })
+);
 app.use(express.json());
 
 //Routess
@@ -19,7 +28,7 @@ app.use('/api/leads', leadRoutes);
 app.use((err, req, res, next) => {
     if (err.name === 'ValidationError') {
         const messages = Object.values(err.errors).map((e) => e.message);
-        return res.status(400).json({ message: message.join(', ') });
+        return res.status(400).json({ message: messages.join(', ') });
     }
     if (err.name === 'CastError') {
         return res.status(400).json({ message: 'Invalid ID format' });
